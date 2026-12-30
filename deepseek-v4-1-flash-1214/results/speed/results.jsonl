@@ -1,0 +1,60 @@
+{"model": "deepseek-1214 (Entrim)", "topic": "how a hash map handles collisions", "ttft": 1.6553397178649902, "ttfa": 2.504121780395508, "total": 4.643691778182983, "tokens": 472, "tps": 157.94658409483856}
+{"model": "deepseek-1017 (Entrim)", "topic": "how a hash map handles collisions", "ttft": 1.4538178443908691, "ttfa": 2.4980387687683105, "total": 5.366725921630859, "tokens": 440, "tps": 112.44833543607253}
+{"model": "opus-5.5 (Anthropic)", "topic": "how a hash map handles collisions", "ttft": 1.1263151168823242, "ttfa": 1.128364086151123, "total": 5.67838716506958, "tokens": 510, "tps": 112.03689102484532}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a database index is", "ttft": 1.0627031326293945, "ttfa": 1.823551893234253, "total": 6.1787109375, "tokens": 424, "tps": 82.87712141414997}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a database index is", "ttft": 2.231969118118286, "ttfa": 3.279655933380127, "total": 5.866179943084717, "tokens": 441, "tps": 121.34684013662678}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a database index is", "ttft": 1.4581849575042725, "ttfa": 1.458888053894043, "total": 6.712228775024414, "tokens": 534, "tps": 101.63600048772393}
+{"model": "deepseek-1214 (Entrim)", "topic": "how TLS keeps a connection private", "ttft": 2.414544105529785, "ttfa": 3.986752986907959, "total": 5.450484991073608, "tokens": 580, "tps": 191.04456307491822}
+{"model": "deepseek-1017 (Entrim)", "topic": "how TLS keeps a connection private", "ttft": 0.714221715927124, "ttfa": 1.4281527996063232, "total": 4.3176116943359375, "tokens": 432, "tps": 119.8871070265791}
+{"model": "opus-5.5 (Anthropic)", "topic": "how TLS keeps a connection private", "ttft": 0.9863920211791992, "ttfa": 0.9867079257965088, "total": 5.847625970840454, "tokens": 540, "tps": 111.08290726012658}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a race condition is", "ttft": 1.0813241004943848, "ttfa": 2.000386953353882, "total": 4.384206771850586, "tokens": 472, "tps": 142.90546984709917}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a race condition is", "ttft": 1.7867729663848877, "ttfa": 4.327543020248413, "total": 6.255776882171631, "tokens": 510, "tps": 114.11938982609223}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a race condition is", "ttft": 0.9851760864257812, "ttfa": 0.9854981899261475, "total": 5.940666198730469, "tokens": 505, "tps": 101.90717538635867}
+{"model": "deepseek-1214 (Entrim)", "topic": "how garbage collection works", "ttft": 0.8323338031768799, "ttfa": 4.022723913192749, "total": 5.539017915725708, "tokens": 929, "tps": 197.37887178855416}
+{"model": "deepseek-1017 (Entrim)", "topic": "how garbage collection works", "ttft": 1.142401933670044, "ttfa": 1.9462008476257324, "total": 6.949528932571411, "tokens": 424, "tps": 73.01372952239812}
+{"model": "opus-5.5 (Anthropic)", "topic": "how garbage collection works", "ttft": 1.0284359455108643, "ttfa": 1.0290248394012451, "total": 5.698277950286865, "tokens": 534, "tps": 114.35076378469778}
+{"model": "deepseek-1214 (Entrim)", "topic": "what eventual consistency means", "ttft": 2.666242837905884, "ttfa": 9.908024787902832, "total": 10.501346826553345, "tokens": 1709, "tps": 218.12090847501528}
+{"model": "deepseek-1017 (Entrim)", "topic": "what eventual consistency means", "ttft": 1.0751171112060547, "ttfa": 2.7194340229034424, "total": 5.901188850402832, "tokens": 484, "tps": 100.2886045122392}
+{"model": "opus-5.5 (Anthropic)", "topic": "what eventual consistency means", "ttft": 1.1209237575531006, "ttfa": 1.121565818786621, "total": 5.6004478931427, "tokens": 518, "tps": 115.63728296149036}
+{"model": "deepseek-1214 (Entrim)", "topic": "how a CDN speeds up a website", "ttft": 0.7882869243621826, "ttfa": 8.73080587387085, "total": 10.40790581703186, "tokens": 1808, "tps": 187.94923376618678}
+{"model": "deepseek-1017 (Entrim)", "topic": "how a CDN speeds up a website", "ttft": 0.7206573486328125, "ttfa": 1.649275302886963, "total": 4.504439115524292, "tokens": 453, "tps": 119.72149238727283}
+{"model": "opus-5.5 (Anthropic)", "topic": "how a CDN speeds up a website", "ttft": 1.0246739387512207, "ttfa": 1.0250310897827148, "total": 6.331117868423462, "tokens": 563, "tps": 106.09741805653535}
+{"model": "deepseek-1214 (Entrim)", "topic": "what idempotency means for an API", "ttft": 2.120985746383667, "ttfa": 11.140360832214355, "total": 12.316168785095215, "tokens": 1648, "tps": 161.64496446434293}
+{"model": "deepseek-1017 (Entrim)", "topic": "what idempotency means for an API", "ttft": 1.5600738525390625, "ttfa": 9.00324296951294, "total": 10.878714799880981, "tokens": 1478, "tps": 158.60681920807238}
+{"model": "opus-5.5 (Anthropic)", "topic": "what idempotency means for an API", "ttft": 1.1424009799957275, "ttfa": 1.1430799961090088, "total": 5.7457191944122314, "tokens": 508, "tps": 110.35517779524}
+{"model": "deepseek-1214 (Entrim)", "topic": "how OAuth sign-in works", "ttft": 1.188532829284668, "ttfa": 2.915215015411377, "total": 5.105237245559692, "tokens": 616, "tps": 157.27507989633943}
+{"model": "deepseek-1017 (Entrim)", "topic": "how OAuth sign-in works", "ttft": 2.183595895767212, "ttfa": 4.213315963745117, "total": 6.99773097038269, "tokens": 590, "tps": 122.55576357028689}
+{"model": "opus-5.5 (Anthropic)", "topic": "how OAuth sign-in works", "ttft": 1.0271642208099365, "ttfa": 1.0275001525878906, "total": 5.628398180007935, "tokens": 549, "tps": 119.31581937982817}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a vector database is", "ttft": 0.9106020927429199, "ttfa": 3.2238571643829346, "total": 5.485873222351074, "tokens": 655, "tps": 143.16091471853318}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a vector database is", "ttft": 1.322300910949707, "ttfa": 3.179494857788086, "total": 6.366758823394775, "tokens": 518, "tps": 102.68695050900392}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a vector database is", "ttft": 1.3144688606262207, "ttfa": 1.315033197402954, "total": 6.173647880554199, "tokens": 567, "tps": 116.68637802284633}
+{"model": "deepseek-1214 (Entrim)", "topic": "how prompt caching lowers LLM costs", "ttft": 1.1980328559875488, "ttfa": 1.8805229663848877, "total": 3.591845989227295, "tokens": 418, "tps": 174.61680454325435}
+{"model": "deepseek-1017 (Entrim)", "topic": "how prompt caching lowers LLM costs", "ttft": 1.2187559604644775, "ttfa": 3.0203371047973633, "total": 5.7194061279296875, "tokens": 519, "tps": 115.3166721892325}
+{"model": "opus-5.5 (Anthropic)", "topic": "how prompt caching lowers LLM costs", "ttft": 2.0646307468414307, "ttfa": 2.0650787353515625, "total": 6.921339988708496, "tokens": 621, "tps": 127.86435610488984}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a message queue is for", "ttft": 1.0913400650024414, "ttfa": 3.9467520713806152, "total": 5.790694236755371, "tokens": 808, "tps": 171.93851973463916}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a message queue is for", "ttft": 1.5041286945343018, "ttfa": 6.241290092468262, "total": 7.804150104522705, "tokens": 840, "tps": 133.33288021342554}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a message queue is for", "ttft": 1.4808142185211182, "ttfa": 1.4814012050628662, "total": 6.965464115142822, "tokens": 520, "tps": 94.81006259311036}
+{"model": "deepseek-1214 (Entrim)", "topic": "how DNS resolves a domain", "ttft": 0.9810049533843994, "ttfa": 1.810469150543213, "total": 4.018525123596191, "tokens": 504, "tps": 165.9248241188991}
+{"model": "deepseek-1017 (Entrim)", "topic": "how DNS resolves a domain", "ttft": 1.080578088760376, "ttfa": 2.391597032546997, "total": 4.968178987503052, "tokens": 484, "tps": 124.49837640395}
+{"model": "opus-5.5 (Anthropic)", "topic": "how DNS resolves a domain", "ttft": 1.089116096496582, "ttfa": 1.0895612239837646, "total": 6.094227075576782, "tokens": 570, "tps": 113.88358867214372}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a mixture-of-experts model is", "ttft": 1.4819557666778564, "ttfa": 2.7721216678619385, "total": 5.416833877563477, "tokens": 539, "tps": 136.98010073269782}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a mixture-of-experts model is", "ttft": 1.062201738357544, "ttfa": 1.7342679500579834, "total": 4.675010919570923, "tokens": 385, "tps": 106.56527391537904}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a mixture-of-experts model is", "ttft": 1.545414686203003, "ttfa": 1.5457048416137695, "total": 6.714158058166504, "tokens": 524, "tps": 101.37860642149525}
+{"model": "deepseek-1214 (Entrim)", "topic": "how rate limiting works", "ttft": 1.2650771141052246, "ttfa": 3.876471996307373, "total": 6.339524030685425, "tokens": 671, "tps": 132.23115957870814}
+{"model": "deepseek-1017 (Entrim)", "topic": "how rate limiting works", "ttft": 1.4113729000091553, "ttfa": 1.804013967514038, "total": 4.11178994178772, "tokens": 408, "tps": 151.0877741059139}
+{"model": "opus-5.5 (Anthropic)", "topic": "how rate limiting works", "ttft": 1.161355972290039, "ttfa": 1.1619689464569092, "total": 5.783442974090576, "tokens": 505, "tps": 109.25800397164244}
+{"model": "deepseek-1214 (Entrim)", "topic": "what containers are", "ttft": 1.0440351963043213, "ttfa": 4.184652090072632, "total": 5.324759006500244, "tokens": 757, "tps": 176.83925279107254}
+{"model": "deepseek-1017 (Entrim)", "topic": "what containers are", "ttft": 1.0147409439086914, "ttfa": 1.749950885772705, "total": 4.604541778564453, "tokens": 394, "tps": 109.7553926101814}
+{"model": "opus-5.5 (Anthropic)", "topic": "what containers are", "ttft": 1.4592509269714355, "ttfa": 1.4595489501953125, "total": 6.366365909576416, "tokens": 519, "tps": 105.76479292614512}
+{"model": "deepseek-1214 (Entrim)", "topic": "how a B-tree stays balanced", "ttft": 1.7796728610992432, "ttfa": 3.404953956604004, "total": 5.425071954727173, "tokens": 572, "tps": 156.91011746830196}
+{"model": "deepseek-1017 (Entrim)", "topic": "how a B-tree stays balanced", "ttft": 1.1387910842895508, "ttfa": 2.559178113937378, "total": 4.7615110874176025, "tokens": 480, "tps": 132.49712911446153}
+{"model": "opus-5.5 (Anthropic)", "topic": "how a B-tree stays balanced", "ttft": 0.9009630680084229, "ttfa": 0.9016439914703369, "total": 5.441908836364746, "tokens": 514, "tps": 113.19227892608185}
+{"model": "deepseek-1214 (Entrim)", "topic": "what a webhook is", "ttft": 1.7505669593811035, "ttfa": 9.516151905059814, "total": 10.495051860809326, "tokens": 1462, "tps": 167.19109432749022}
+{"model": "deepseek-1017 (Entrim)", "topic": "what a webhook is", "ttft": 1.5783660411834717, "ttfa": 2.1957380771636963, "total": 4.978969097137451, "tokens": 429, "tps": 126.154094712372}
+{"model": "opus-5.5 (Anthropic)", "topic": "what a webhook is", "ttft": 0.9662249088287354, "ttfa": 0.9668788909912109, "total": 6.360572814941406, "tokens": 534, "tps": 98.9925027629181}
+{"model": "deepseek-1214 (Entrim)", "topic": "how gzip compresses text", "ttft": 1.4391417503356934, "ttfa": 3.1152219772338867, "total": 5.631009817123413, "tokens": 591, "tps": 140.98726166563029}
+{"model": "deepseek-1017 (Entrim)", "topic": "how gzip compresses text", "ttft": 1.9908690452575684, "ttfa": 2.9344840049743652, "total": 5.190737009048462, "tokens": 495, "tps": 154.69388287308328}
+{"model": "opus-5.5 (Anthropic)", "topic": "how gzip compresses text", "ttft": 1.7194809913635254, "ttfa": 1.7200498580932617, "total": 7.216102838516235, "tokens": 621, "tps": 112.97848337914724}
+{"model": "deepseek-1214 (Entrim)", "topic": "what backpressure is in streaming systems", "ttft": 1.1576833724975586, "ttfa": 2.7478673458099365, "total": 5.336202144622803, "tokens": 548, "tps": 131.14695179920915}
+{"model": "deepseek-1017 (Entrim)", "topic": "what backpressure is in streaming systems", "ttft": 0.8252708911895752, "ttfa": 1.3512017726898193, "total": 3.8017139434814453, "tokens": 409, "tps": 137.41233842356525}
+{"model": "opus-5.5 (Anthropic)", "topic": "what backpressure is in streaming systems", "ttft": 1.0680420398712158, "ttfa": 1.0685460567474365, "total": 6.45455002784729, "tokens": 515, "tps": 95.60925207009784}
