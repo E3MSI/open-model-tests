@@ -5,6 +5,7 @@
 20 streamed requests per model, one at a time, reasoning effort low on all of them (so thinking time
 doesn't dominate). Per request: time to first streamed token, time to first answer token, total
 time, output tokens, and output tokens per second after the first token.
+To test another model, set MODEL (see common.py).
 """
 
 import json
@@ -12,15 +13,15 @@ import os
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 import anthropic
 
-from common import api_key
+from common import CUSTOM, NAME, model_key, request
 
 HERE = Path(__file__).resolve().parent
-URL = "https://api.entrim.ai/v1/chat/completions"
 TOPICS = ["how a hash map handles collisions", "what a database index is", "how TLS keeps a connection private",
           "what a race condition is", "how garbage collection works", "what eventual consistency means",
           "how a CDN speeds up a website", "what idempotency means for an API", "how OAuth sign-in works",
@@ -34,11 +35,9 @@ def prompt(topic):
     return f"Explain {topic} to a developer in about 250 words. Plain text, no headings."
 
 
-def entrim(model, key, topic):
-    body = json.dumps({"model": model, "stream": True, "stream_options": {"include_usage": True},
-                       "reasoning_effort": "low", "max_tokens": 4000,
-                       "messages": [{"role": "user", "content": prompt(topic)}]}).encode()
-    req = urllib.request.Request(URL, data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+def openai_compatible(key, topic):
+    req = request(key, [{"role": "user", "content": prompt(topic)}], 4000, "low",
+                  stream=True, stream_options={"include_usage": True})
     t0 = time.time()
     first = first_answer = None
     usage = {}
@@ -52,7 +51,7 @@ def entrim(model, key, topic):
                 usage = chunk["usage"]
             for ch in chunk.get("choices") or []:
                 d = ch.get("delta") or {}
-                if (d.get("reasoning_content") or d.get("content")) and first is None:
+                if (d.get("reasoning_content") or d.get("reasoning") or d.get("content")) and first is None:
                     first = time.time()
                 if d.get("content") and first_answer is None:
                     first_answer = time.time()
@@ -76,14 +75,12 @@ def opus(client, topic):
 
 
 def main(n):
-    key = api_key("ENTRIM_API_KEY")
-    runners = {
-        "deepseek-1214 (Entrim)": lambda t: entrim("deepseek-ai/DeepSeek-V4.1-Flash-1214", key, t),
-    }
-    if os.environ.get("ANTHROPIC_API_KEY"):  # without a key, only DeepSeek runs
+    key = model_key()
+    runners = {NAME if CUSTOM else "deepseek-1214 (Entrim)": lambda t: openai_compatible(key, t)}
+    if os.environ.get("ANTHROPIC_API_KEY") and not CUSTOM:  # without a key, only DeepSeek runs
         client = anthropic.Anthropic()
         runners["opus-5.5 (Anthropic)"] = lambda t: opus(client, t)
-    out = HERE / "my-results" / time.strftime("speed-%Y%m%d-%H%M%S.jsonl")
+    out = HERE / "my-results" / time.strftime(f"speed-{NAME}-%Y%m%d-%H%M%S.jsonl")
     out.parent.mkdir(exist_ok=True)
     rows = {name: [] for name in runners}
     for i in range(n):  # interleave the models so time-of-day load hits all of them equally
@@ -93,6 +90,8 @@ def main(n):
                 t0, first, first_answer, end, tokens = fn(topic)
                 rec = {"model": name, "topic": topic, "ttft": first - t0, "ttfa": first_answer - t0,
                        "total": end - t0, "tokens": tokens, "tps": tokens / max(end - first, 1e-6)}
+            except urllib.error.HTTPError as e:
+                rec = {"model": name, "topic": topic, "error": f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}"}
             except Exception as e:
                 rec = {"model": name, "topic": topic, "error": str(e)[:200]}
             rows[name].append(rec)

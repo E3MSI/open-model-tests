@@ -3,6 +3,8 @@ characters, Cyrillic letters or common English words.
 
     python lang_test.py [--runs 2]
 
+To test another model, set MODEL (see common.py).
+
 The English check is a crude word list, so read flagged answers by hand before you count them.
 """
 
@@ -10,11 +12,11 @@ import json
 import re
 import sys
 import time
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-import agent_test as A
+from common import NAME, chat, model_key
 
+HERE = Path(__file__).resolve().parent
 PROMPTS = {
     "de": [
         "Schreibe eine höfliche Antwort an einen Kunden, dessen Bestellung von drei Bürostühlen sich wegen eines Lieferantenproblems um zehn Tage verzögert. Biete ihm 10 % Rabatt an. Etwa 200 Wörter.",
@@ -82,50 +84,35 @@ def check(text):
     }
 
 
-def ask(key, model, prompt):
-    body = json.dumps({"model": model, "max_tokens": 16000, "reasoning_effort": "high",
-                       "messages": [{"role": "user", "content": prompt}]}).encode()
-    req = urllib.request.Request(A.URL, data=body, headers={"Authorization": f"Bearer {key}",
-                                                            "Content-Type": "application/json"})
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                return json.loads(r.read())["choices"][0]["message"].get("content") or ""
-        except Exception:
-            if attempt == 3:
-                raise
-            time.sleep(15)
+def ask(key, prompt):
+    p, _ = chat(key, [{"role": "user", "content": prompt}], 16000, "high")
+    return p["choices"][0]["message"].get("content") or ""
 
 
 def main(runs):
-    key = A.api_key("ENTRIM_API_KEY")
-    (A.HERE / "my-results").mkdir(exist_ok=True)
-    out = A.HERE / "my-results" / time.strftime("lang-%Y%m%d-%H%M%S.jsonl")
+    key = model_key()
+    (HERE / "my-results").mkdir(exist_ok=True)
+    out = HERE / "my-results" / time.strftime(f"lang-{NAME}-%Y%m%d-%H%M%S.jsonl")
 
-    def worker(build):
-        rows = []
-        for r in range(runs):
-            for lang, prompts in PROMPTS.items():
-                for i, p in enumerate(prompts):
-                    try:
-                        answer = ask(key, A.MODELS[build], p)
-                        rec = {"build": build, "lang": lang, "prompt": i, "run": r, "answer": answer, **check(answer)}
-                    except Exception as e:
-                        rec = {"build": build, "lang": lang, "prompt": i, "run": r, "error": str(e)[:200]}
-                    rows.append(rec)
-                    with open(out, "a") as f:
-                        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        return build, rows
-
-    builds = sorted({b for b, _ in A.RUN_SETTINGS})
-    with ThreadPoolExecutor(len(builds)) as pool:
-        results = dict(pool.map(worker, builds))
+    rows = []
+    for r in range(runs):
+        for lang, prompts in PROMPTS.items():
+            for i, p in enumerate(prompts):
+                rec = {"build": NAME, "lang": lang, "prompt": i, "run": r}
+                try:
+                    answer = ask(key, p)
+                    rec.update(answer=answer, **check(answer))
+                except Exception as e:  # recorded, the run continues
+                    rec["error"] = str(e)[:200]
+                rows.append(rec)
+                with open(out, "a") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                print(f"[{NAME}] {lang} prompt {i} run {r}: {rec.get('error') or 'done'}", flush=True)
+    ok = [x for x in rows if "error" not in x]
     print("| build | answers | with CJK | with Cyrillic | with 2+ English words |")
     print("|---|---|---|---|---|")
-    for build, rows in results.items():
-        ok = [x for x in rows if "error" not in x]
-        print(f"| {build} | {len(ok)}/{len(rows)} | {sum(bool(x['cjk']) for x in ok)} | "
-              f"{sum(bool(x['cyrillic']) for x in ok)} | {sum(len(x['english']) >= 2 for x in ok)} |")
+    print(f"| {NAME} | {len(ok)}/{len(rows)} | {sum(bool(x['cjk']) for x in ok)} | "
+          f"{sum(bool(x['cyrillic']) for x in ok)} | {sum(len(x['english']) >= 2 for x in ok)} |")
     print("Flagged answers:", out)
 
 

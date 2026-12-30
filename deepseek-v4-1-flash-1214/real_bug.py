@@ -7,7 +7,7 @@ uses the maintainers' own regression tests from the fix commit (318888d) plus th
     python real_bug.py run [--runs 2]
 
 OpenCode runs with an isolated config (.opencode/), Entrim models through the OpenAI-compatible API and
-Claude Opus 5.5 through Anthropic. The agent may edit files and run pytest and read-only commands;
+Claude Opus 5.5 through Anthropic. To test another model, set MODEL (see common.py). The agent may edit files and run pytest and read-only commands;
 other shell commands and web access are denied.
 """
 
@@ -22,7 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from common import api_key
+from common import BASE_URL, CUSTOM, MAX_TOKENS, MODEL, NAME, PRICE, api_key, dollars, model_key
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE / "humanize" / "repo"
@@ -31,14 +31,9 @@ OPENCODE = HERE / "node_modules" / ".bin" / "opencode"
 XDG = HERE / ".opencode"
 BUGGY, FIXED = "d16e635", "318888d"
 
-MODELS = {
-    "1017": "entrim/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-    "1214": "entrim/deepseek-ai/DeepSeek-V4.1-Flash-1214",
-    "opus-5.5": "anthropic/claude-opus-5-5",
-}
-# $ per 1M tokens: input, cached input, output
-PRICES = {"1017": (0.20, 0.005, 0.60, 0.0), "1214": (0.20, 0.005, 0.60, 0.0), "opus-5.5": (4.00, 0.20, 20.00, 5.00)}
-# last value: cache writes (Anthropic bills them at 1.25x input; Entrim does not charge them)
+MODELS = {NAME: f"custom/{MODEL}" if CUSTOM else f"entrim/{MODEL}", "opus-5.5": "anthropic/claude-opus-5-5"}
+# $ per 1M tokens: input, cached input, output, cache writes (Anthropic bills them at 1.25x input, Entrim doesn't charge them)
+PRICES = {NAME: PRICE and (*PRICE, 0.0), "opus-5.5": (4.00, 0.20, 20.00, 5.00)}
 
 PROMPT = """Bug report from a user of this library:
 
@@ -79,6 +74,11 @@ def write_config():
                                     "models": {"claude-opus-5-5": {"name": "Claude Opus 5.5", "tool_call": True,
                                                                    "reasoning": True, "attachment": True,
                                                                    "limit": {"context": 1000000, "output": 64000}}}}
+    if CUSTOM:
+        cfg["provider"]["custom"] = {"npm": "@ai-sdk/openai-compatible", "name": "Custom",
+                                     "options": {"baseURL": BASE_URL, "apiKey": "{env:CUSTOM_API_KEY}"},
+                                     "models": {MODEL: {"name": NAME, "tool_call": True,
+                                                        "limit": {"context": 128000, "output": MAX_TOKENS}}}}
     d = XDG / "config" / "opencode"
     d.mkdir(parents=True, exist_ok=True)
     (d / "opencode.json").write_text(json.dumps(cfg, indent=2))
@@ -146,7 +146,7 @@ def run_one(name, run_no, out):
     env = {**os.environ,
            "XDG_CONFIG_HOME": str(XDG / "config"), "XDG_DATA_HOME": str(state / "data"),
            "XDG_STATE_HOME": str(state / "state"), "XDG_CACHE_HOME": str(XDG / "cache"),
-           "ENTRIM_API_KEY": api_key("ENTRIM_API_KEY"),
+           "CUSTOM_API_KEY" if CUSTOM else "ENTRIM_API_KEY": model_key() if name == NAME else "",
            "ANTHROPIC_API_KEY": api_key("ANTHROPIC_API_KEY") if name == "opus-5.5" else "",
            "PYTHONPATH": "src", "PATH": f"{VENV / 'bin'}:{os.environ['PATH']}", "PWD": str(workdir)}
     start = time.time()
@@ -160,14 +160,17 @@ def run_one(name, run_no, out):
     wall = time.time() - start
     steps, tools = usage_from_events(events)
     passed, suite_ok, summary, diff = grade(workdir)
-    pin, pcache, pout, pwrite = PRICES[name]
-    cost = sum((s["input"] * pin + s["cache_read"] * pcache + s["output"] * pout + s["cache_write"] * pwrite) / 1e6 for s in steps)
+    cost = None
+    if PRICES[name]:
+        pin, pcache, pout, pwrite = PRICES[name]
+        cost = round(sum((s["input"] * pin + s["cache_read"] * pcache + s["output"] * pout + s["cache_write"] * pwrite) / 1e6
+                         for s in steps), 4)
     rec = {"model": name, "run": run_no, "passed": passed, "suite_ok": suite_ok, "summary": summary, "diff": diff,
            "wall": round(wall, 1), "steps": len(steps), "tool_calls": tools,
            "input": sum(s["input"] for s in steps), "cache_read": sum(s["cache_read"] for s in steps),
            "output": sum(s["output"] for s in steps), "reasoning": sum(s["reasoning"] for s in steps),
            "cache_write": sum(s["cache_write"] for s in steps),
-           "cost": round(cost, 4), "stderr": err if not steps else ""}
+           "cost": cost, "stderr": err if not steps else ""}
     (out / f"{name}-{run_no}.events.jsonl").write_text("\n".join(events))
     shutil.rmtree(workdir, ignore_errors=True)
     shutil.rmtree(state, ignore_errors=True)
@@ -176,7 +179,7 @@ def run_one(name, run_no, out):
 
 def main(runs):
     write_config()
-    out = HERE / "my-results" / time.strftime("real-%Y%m%d-%H%M%S")
+    out = HERE / "my-results" / time.strftime(f"real-{NAME}-%Y%m%d-%H%M%S")
     out.mkdir(parents=True)
     lock = threading.Lock()
 
@@ -187,10 +190,10 @@ def main(runs):
                 with open(out / "results.jsonl", "a") as f:
                     f.write(json.dumps(rec) + "\n")
             print(f"[{name}] run {r}: {'PASS' if rec['passed'] else 'fail'} suite_ok={rec['suite_ok']} "
-                  f"steps={rec['steps']} tools={rec['tool_calls']} wall={rec['wall']}s cost=${rec['cost']} "
+                  f"steps={rec['steps']} tools={rec['tool_calls']} wall={rec['wall']}s cost={dollars(rec['cost'], 4)} "
                   f"{rec['stderr'][:200]}", flush=True)
 
-    names = os.environ.get("ONLY", "1214,opus-5.5").split(",")
+    names = [NAME] if CUSTOM else os.environ.get("ONLY", "1214,opus-5.5").split(",")
     with ThreadPoolExecutor(len(names)) as pool:
         list(pool.map(worker, names))
     rows = [json.loads(l) for l in (out / "results.jsonl").read_text().splitlines()]
@@ -202,7 +205,7 @@ def main(runs):
         avg = lambda k: sum(x[k] for x in r) / n
         print(f"| {name} | {sum(x['passed'] for x in r)}/{n} | {sum(x['suite_ok'] for x in r)}/{n} | {avg('steps'):.1f} | "
               f"{avg('tool_calls'):.1f} | {avg('input'):,.0f} | {avg('cache_read'):,.0f} | {avg('output'):,.0f} | "
-              f"{avg('wall'):.0f} | ${avg('cost'):.4f} |")
+              f"{avg('wall'):.0f} | {dollars(None if r[0]['cost'] is None else avg('cost'), 4)} |")
 
 
 if __name__ == "__main__":

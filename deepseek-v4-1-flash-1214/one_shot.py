@@ -1,8 +1,10 @@
 """One-shot coding test: DeepSeek V4.1 Flash 1214 (Entrim) vs Claude Opus 5.5 (Anthropic).
 
     python one_shot.py selfcheck        # every hidden test passes on the reference solutions
-    python one_shot.py run --runs 2     # both models, every task, my-results/one-shot-<time>/
-    python one_shot.py report my-results/one-shot-<time>
+    python one_shot.py run --runs 2     # both models, every task, my-results/one-shot-<model>-<time>/
+    python one_shot.py report my-results/one-shot-<model>-<time>
+
+To test another model, set MODEL (see common.py).
 """
 
 import json
@@ -13,23 +15,19 @@ import sys
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import anthropic
 
-from common import api_key
+from common import CUSTOM, NAME, PRICE, api_key, chat, dollars, model_key
 from tasks import TASKS
 
 HERE = Path(__file__).resolve().parent
-ENTRIM_URL = "https://api.entrim.ai/v1/chat/completions"
-DEEPSEEK = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
 OPUS = "claude-opus-5-5"
-# per 1M tokens: input, output
-PRICES = {"deepseek-1214": (0.20, 0.60), "opus-5.5": (4.00, 20.00)}
-MODELS = os.environ.get("ONLY", "deepseek-1214,opus-5.5").split(",")  # ONLY=deepseek-1214 skips Claude
+OPUS_PRICE = (4.00, 0.20, 20.00)  # $ per 1M tokens: input, cached input, output
+# ONLY=deepseek-1214 skips Claude; with MODEL set, only that model runs
+MODELS = [NAME] if CUSTOM else os.environ.get("ONLY", "deepseek-1214,opus-5.5").split(",")
 OPUS_BUDGET = 30.0  # stop sending Opus requests past this spend
 
 PROMPT = """Write a Python 3.12 module that implements the following. Standard library only.
@@ -61,24 +59,12 @@ def grade(code, tests):
 # ---------------- models ----------------
 
 
-def call_deepseek(spec, key):
-    body = json.dumps({"model": DEEPSEEK, "max_tokens": 32000, "reasoning_effort": "high",
-                       "messages": [{"role": "user", "content": PROMPT.format(spec=spec)}]}).encode()
-    for attempt in range(4):
-        req = urllib.request.Request(ENTRIM_URL, data=body,
-                                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-        start = time.time()
-        try:
-            with urllib.request.urlopen(req, timeout=900) as r:
-                p = json.loads(r.read())
-            u = p.get("usage") or {}
-            return p["choices"][0]["message"].get("content") or "", {
-                "input": u.get("prompt_tokens", 0), "output": u.get("completion_tokens", 0),
-                "seconds": round(time.time() - start, 1), "stop": p["choices"][0].get("finish_reason")}
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
-            if attempt == 3:
-                raise RuntimeError(str(e)) from None
-            time.sleep(15 * (attempt + 1))
+def call_model(spec, key):
+    p, seconds = chat(key, [{"role": "user", "content": PROMPT.format(spec=spec)}], 32000, "high")
+    u = p.get("usage") or {}
+    return p["choices"][0]["message"].get("content") or "", {
+        "input": u.get("prompt_tokens", 0), "output": u.get("completion_tokens", 0),
+        "seconds": round(seconds, 1), "stop": p["choices"][0].get("finish_reason")}
 
 
 def call_opus(spec, client):
@@ -92,7 +78,10 @@ def call_opus(spec, client):
 
 
 def cost(model, usage):
-    pin, pout = PRICES[model]
+    price = OPUS_PRICE if model == "opus-5.5" else PRICE
+    if price is None:
+        return None
+    pin, _, pout = price
     return (usage["input"] * pin + usage["output"] * pout) / 1e6
 
 
@@ -112,9 +101,9 @@ def selfcheck():
 
 
 def run(runs):
-    out = HERE / "my-results" / time.strftime("one-shot-%Y%m%d-%H%M%S")
+    out = HERE / "my-results" / time.strftime(f"one-shot-{NAME}-%Y%m%d-%H%M%S")
     out.mkdir(parents=True)
-    entrim_key = api_key("ENTRIM_API_KEY")
+    key = model_key() if MODELS != ["opus-5.5"] else None
     opus = anthropic.Anthropic(api_key=api_key("ANTHROPIC_API_KEY")) if "opus-5.5" in MODELS else None
     lock = threading.Lock()
     spent = {"opus-5.5": 0.0}
@@ -124,7 +113,7 @@ def run(runs):
             rec = {"model": model, "task": task["id"], "run": run_no, "error": "skipped: budget"}
         else:
             try:
-                text, usage = call_opus(task["spec"], opus) if model == "opus-5.5" else call_deepseek(task["spec"], entrim_key)
+                text, usage = call_opus(task["spec"], opus) if model == "opus-5.5" else call_model(task["spec"], key)
                 passed, detail = grade(extract_code(text), task["tests"])
                 rec = {"model": model, "task": task["id"], "run": run_no, "passed": passed, "detail": detail,
                        "usage": usage, "cost": cost(model, usage), "code": extract_code(text)}
@@ -151,23 +140,25 @@ def report(out):
     rows = [json.loads(l) for l in (out / "results.jsonl").read_text().splitlines()]
     lines = ["| model | solved | errors | avg output tokens | avg seconds | total cost | cost per task |",
              "|---|---|---|---|---|---|---|"]
-    for model in ("deepseek-1214", "opus-5.5"):
+    models = sorted({x["model"] for x in rows})
+    for model in models:
         r = [x for x in rows if x["model"] == model]
         done = [x for x in r if "passed" in x]
         if not done:
             continue
         solved = sum(x["passed"] for x in done)
-        total = sum(x["cost"] for x in done)
+        total = None if done[0]["cost"] is None else sum(x["cost"] for x in done)
         lines.append(f"| {model} | {solved}/{len(done)} | {len(r) - len(done)} | "
                      f"{sum(x['usage']['output'] for x in done) / len(done):,.0f} | "
-                     f"{sum(x['usage']['seconds'] for x in done) / len(done):.0f} | ${total:.2f} | ${total / len(done):.4f} |")
-    lines += ["", "| task | deepseek-1214 | opus-5.5 |", "|---|---|---|"]
+                     f"{sum(x['usage']['seconds'] for x in done) / len(done):.0f} | {dollars(total, 2)} | "
+                     f"{dollars(None if total is None else total / len(done), 4)} |")
+    lines += ["", "| task | " + " | ".join(models) + " |", "|---" * (len(models) + 1) + "|"]
     for t in TASKS:
         cells = []
-        for model in ("deepseek-1214", "opus-5.5"):
+        for model in models:
             r = [x for x in rows if x["model"] == model and x["task"] == t["id"] and "passed" in x]
             cells.append(f"{sum(x['passed'] for x in r)}/{len(r)}" if r else "-")
-        lines.append(f"| {t['id']} | {cells[0]} | {cells[1]} |")
+        lines.append(f"| {t['id']} | " + " | ".join(cells) + " |")
     errs = [x for x in rows if "error" in x]
     if errs:
         lines += ["", "Errors:"] + [f"- {x['model']} {x['task']} run {x['run']}: {x['error']}" for x in errs]

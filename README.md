@@ -1,6 +1,6 @@
 # Open model tests
 
-The tasks, scripts and raw results behind the model tests on the [Entrim blog](https://entrim.ai/blog/). Each folder is one post. Use them to check our numbers or to test a model on your own.
+The tasks, scripts and raw results behind the model tests on the [Entrim blog](https://entrim.ai/blog/). Each folder is one post. Use them to check our numbers or to test any other model with an OpenAI-compatible API.
 
 | Test | Models |
 | --- | --- |

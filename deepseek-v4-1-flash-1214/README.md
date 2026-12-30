@@ -36,13 +36,31 @@ export ANTHROPIC_API_KEY=...   # only for the Claude runs
 | European languages | `python lang_test.py --runs 2` |
 | Real bug in OpenCode | `npm ci`, `python real_bug.py setup`, then `python real_bug.py run --runs 6` (`ONLY=1214` skips Claude) |
 
-New results go to `my-results/`. `one_shot.py`, `agent_test.py` and `long_test.py` also have a `selfcheck` command that checks the tests against correct solutions without calling a model.
+New results go to `my-results/`, in a folder or file with the model name. `one_shot.py`, `agent_test.py` and `long_test.py` also have a `selfcheck` command that checks the tests against correct solutions without calling a model.
+
+## Test another model
+
+Set these before any of the commands above, and only your model runs:
+
+```bash
+export MODEL=your-model-name
+export BASE_URL=https://api.example.com/v1   # any OpenAI-compatible API, also a local server
+export API_KEY=...                           # any text if the API needs no key
+export PRICE=0.20,0.005,0.60                 # optional, $ per 1M tokens: input, cached input, output
+```
+
+Leave out `BASE_URL` and `API_KEY` to test another model on Entrim. To compare two models, run the same command once for each. Our own results for all three models are in `results/`.
+
+- The agent tests and the real bug need a model that can call tools.
+- If the API rejects `reasoning_effort`, set `NO_EFFORT=1`. If the model has a lower output limit, set for example `MAX_TOKENS=8000`.
+- If the API has no cheaper price for cached input, use the input price for both.
+- We tried this with GLM 5.3 Flash. Other APIs may differ in small ways, so check the first results before a long run.
 
 **The tests run code written by a model on your computer, without a sandbox.** Use a container or a machine you don't mind.
 
 ## What to know about the numbers
 
-- 1017 retired on Entrim on 28 December 2026, so the scripts now run 1214 only. Our 1017 results are in `results/`.
+- 1017 retired on Entrim on 28 December 2026, so the scripts run 1214 by default. You can point them at any other model. Our 1017 results are in `results/`.
 - We ran the DeepSeek tests on both days. The results here and in the post are the 17 December runs. The Claude results are from 16 December, except speed, which we measured side by side on the 17th.
 - Prices are list prices per 1M tokens: DeepSeek $0.20 input, $0.005 cached input, $0.60 output; Claude Opus 5.5 $4 input, $0.20 cached input, $5 cache writes, $20 output.
 - In `agent_test.py` and `long_test.py`, cached input is an estimate: each step is assumed to reuse the whole prompt of the step before. The real bug test uses the cache numbers the APIs reported.

@@ -2,6 +2,8 @@
 
     python long_test.py selfcheck
     python long_test.py run [--runs 3]
+
+To test another model, set MODEL (see common.py). It has to support tool calls.
 """
 
 import json
@@ -34,8 +36,8 @@ def selfcheck():
 
 
 def run(runs):
-    key = A.api_key("ENTRIM_API_KEY")
-    out = A.HERE / "my-results" / time.strftime("long-%Y%m%d-%H%M%S")
+    key = A.model_key()
+    out = A.HERE / "my-results" / time.strftime(f"long-{A.NAME}-%Y%m%d-%H%M%S")
     out.mkdir(parents=True)
     lock = threading.Lock()
 
